@@ -100,7 +100,7 @@ Each row is a candidate to remove. "Try without it" says how to turn the part of
   - Basis: measured on 8,817 past turns: the signal `unopened` (a document written in the turn and handed over
     without being opened again) was right in 35 of 40 sampled hits, and the signal `reader` (a long report at
     the end of a long working turn) in 14 of 40. `decision:KIT-DR-022`
-  - Try without it: `python3 tools/options.py off deliver` (it is off by default)
+  - Try without it: `python3 tools/options.py off deliver` (it is on by default)
 
 ## 3. Parts that make up for a runtime
 
