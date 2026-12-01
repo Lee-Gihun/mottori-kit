@@ -148,8 +148,9 @@ of Git and out of what is written for others.
 
 **Write this instance's inside and outside in `instance/rules.md`.** Write at least three things: what
 counts as imported material, where it lands, and what must never leave to any remote. No tool checks these
-declarations. What the tools check is narrower: the commit check keeps `_private/`, `instance/` and
-`state/` out of Git, and `tools/doctor.py` checks that the list of paths a worker may not send to a model
+declarations. What the tools check is narrower: the commit check keeps `_private/` out of Git and
+refuses a new path under `instance/` or `state/` that the repository does not already track, and
+`tools/doctor.py` checks that the list of paths a worker may not send to a model
 (`egress.model_send` in `instance/config.json`) is well formed. Which remote this folder may push to is not
 the kit's to decide.
 

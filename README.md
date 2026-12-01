@@ -130,11 +130,11 @@ the full trace is. Your conversation stays small.
 **A second vendor's model.** Lock or queue? Claude proposes, Codex attacks the assumptions, and you get one
 recommendation or the one decision still open, not their messages. [How](system/debate/README.md).
 
-**A loop that improves the kit.** Once a week it reads new arXiv papers and your own corrections, builds at most
-two proposed changes in a copy of the kit, runs the tests in a sandbox, and has a model that did not build the
-change review it. What passes is saved as a patch for you to apply. It writes nothing into your files. It sends
-your session messages and the kit's files to your runtime's model, so it stays off until you turn it on. It runs
-on macOS only. [How it works](system/loop/README.md).
+**A loop that improves the kit.** Once a week it reads new arXiv papers, builds at most two proposed changes in
+a copy of the kit, runs the tests in a sandbox, and has a model that did not build the change review it. What
+passes is saved as a patch for you to apply. It writes nothing into your files. It sends paper text and the
+kit's files to your runtime's model, so it stays off until you turn it on. It runs on macOS only.
+[How it works](system/loop/README.md).
 
 ## When a better model arrives
 
@@ -162,8 +162,9 @@ that fill a gap again and drop the ones whose gap is gone. The page has the step
   standard library.
 - On a company machine, read [the checklist](system/CHECKLIST.md) section A before you clone: your IT policy on
   outside repositories, project hooks and outside models.
-- A fresh installation adds about 2,500 tokens to each new session: the [seven rules](AGENTS.md) and the names
-  and descriptions of nine skills. The check at the end of a turn usually takes under a second.
+- A fresh installation adds about 2,500 to 3,800 tokens to each new session, depending on the model: the
+  [seven rules](AGENTS.md) and the names and descriptions of nine skills. The check at the end of a turn
+  usually takes under a second.
 - Everything that is yours is ignored by Git, so back it up yourself. [Where things are](MANUAL.md#where-things-are).
 - Of three optional parts, the delivery check starts on, search by meaning starts on only when an embedding
   server on this machine already answers, and the improvement loop stays off until you turn it on.

@@ -27,7 +27,8 @@ The kit's (tracked; git pull overwrites these)
 
 **What `_private/` is for.** It is the place for what must stay out of Git and out of anything written for other
 people: material given to you in confidence, another person's private matter, anything you say so about. Git
-never takes it, and the agent's rules tell it not to quote it in what it writes for other people. The agent
+does not take a file under it (the folder is ignored, and the commit and push checks refuse it), and the agent's
+rules tell it not to quote it in what it writes for other people. The agent
 still reads it, so it goes to your model provider like anything else the agent reads. Nothing is put there by
 guess: the agent suggests it when something looks like that, and you decide. It is not hidden from the agent,
 nor from a worker that runs in this folder. A worker that runs in a copy does not get it.
@@ -251,7 +252,7 @@ These are not in the options list. They work as soon as you use them; the one th
 
 | | Cost | What keeps it bounded |
 |---|---|---|
-| Context a new session starts with (fresh installation) | 9.8 KB, about 2,500 tokens: [the seven rules](AGENTS.md) 7.2 KB, the names and descriptions of the nine skills 2.2 KB, the state 0.4 KB (measured 2026-11-26) | `python3 tools/context_budget.py` measures your own workspace, and `doctor` warns past your threshold. |
+| Context a new session starts with (fresh installation) | 9.8 KB, about 2,500 tokens: [the seven rules](AGENTS.md) 7.2 KB, the names and descriptions of the nine skills 2.2 KB, the state 0.4 KB (measured 2026-11-26). In live sessions the first call of a new session was larger than in an empty folder by 2,418 tokens on Claude Haiku 4.5, 3,220 on Haiku 5.5, 3,781 on Sonnet 5.5, 3,778 on Opus 5.5 and about 2,460 on Codex with gpt-6.2-sol (measured 2026-12-01) | `python3 tools/context_budget.py` measures your own workspace, and `doctor` warns past your threshold. |
 | State put in at session start | at most 6,000 bytes | The newest decisions and the thread list go in first. What is past the limit is left out, with a count and the command that lists it. |
 | The check at the end of a turn | usually under a second. It waits, up to 150 seconds, while another session on the folder is being checked. | It checks links and state only. The full test suite runs in [continuous integration](.github/workflows/gates.yml). |
 | A search of past sessions | at most 4,000 bytes by default | `--full` and `--max` raise it. |
@@ -394,7 +395,7 @@ each declares the kit's hooks in its own form.
 |---|---|---|
 | Claude Code (`2.1.292`) | Live sessions on a fresh installation | Trust the folder at the first interactive start. |
 | Antigravity CLI (`agy` `1.5.14`) | Live sessions on a fresh installation. It has no hook for a compaction, so the state is given again at the next prompt. | Answer "Yes, I trust this folder" at the first start. |
-| Codex (`0.169.1`) | Hooks declared, and tested by replaying captured hook inputs through the same code. Not yet run in a live session by us. | Trust the folder, then choose "Trust all" on the hooks review, once per checkout path ([SETUP.md step 3](SETUP.md#3-run-doctor-and-arm-your-runtime)). |
+| Codex (`0.171.0-alpha.13.2`) | Live sessions on fresh installations with the kit's hooks given on the command line, so the "Trust all" step was not exercised: the state at session start, the turn-end gate and the compaction hook ran. The delivery check does not run on Codex, and the turn-end checks do not see a file written by a shell command. Also tested by replaying captured hook inputs through the same code (`0.169.1`). | Trust the folder, then choose "Trust all" on the hooks review, once per checkout path ([SETUP.md step 3](SETUP.md#3-run-doctor-and-arm-your-runtime)). |
 
 What each runtime sends and where they differ is in the [capture record](system/dev/runtime-capture.md).
 
