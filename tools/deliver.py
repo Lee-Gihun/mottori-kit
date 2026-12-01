@@ -35,6 +35,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -236,6 +237,59 @@ def _names_path(raw, pattern):
     return any(pattern.search(text) for text in _strings(data))
 
 
+# Programs that name a file without showing its text: a count, a listing, a checksum, or opening it
+# in another program.
+NOT_A_READ = ("wc", "ls", "stat", "du", "file", "open", "shasum", "md5", "md5sum", "sha256sum", "cksum")
+SEARCHES = ("grep", "egrep", "fgrep", "rg")
+# With one of these a search prints a count or a file name, not the matching lines.
+COUNT_ONLY = ("-c", "-l", "-q", "-L", "--count", "--files-with-matches", "--files-without-match", "--quiet")
+
+
+def _counts(stage):
+    """Whether one command of a pipeline can only count, list or open what it is given."""
+    try:
+        words = shlex.split(stage)
+    except ValueError:
+        words = stage.split()
+    while words and re.match(r"[A-Za-z_][A-Za-z0-9_]*=", words[0]):
+        words = words[1:]   # VAR=value before the program
+    if not words:
+        return False
+    program = os.path.basename(words[0])
+    return program in NOT_A_READ or (program in SEARCHES and any(w in COUNT_ONLY for w in words[1:]))
+
+
+def _shows_text(command, pattern):
+    """Whether a shell command that names the document could print its text.
+
+    Only a one-line command is judged. A script or a here-document counts as showing the text,
+    because what a script does with the file cannot be told from the command. In a one-line command
+    a pipeline shows the text when the command naming the path is more than a count, a listing or
+    an open, and the pipeline does not end in a count."""
+    command = command.replace("\\\n", " ")
+    if "\n" in command or "<<" in command:
+        return True
+    for pipeline in re.split(r"&&|;|\|\|", command):
+        if not pattern.search(pipeline):
+            continue
+        stages = [stage.strip() for stage in pipeline.split("|")]
+        if any(pattern.search(stage) and not _counts(stage) for stage in stages) and not _counts(stages[-1]):
+            return True
+    return False
+
+
+def _rereads(raw, pattern):
+    """Whether a later tool call names the document in a way that could show its text."""
+    if not _names_path(raw, pattern):
+        return False
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return True
+    command = data.get("command") if isinstance(data, dict) else None
+    return _shows_text(command, pattern) if isinstance(command, str) else True
+
+
 def signal_unopened(message, tools, config):
     send = _send_tools(config)
     last = {}
@@ -251,13 +305,14 @@ def signal_unopened(message, tools, config):
         later = tools[index + 1:]
         delivered = bool(named.search(message)) or any(_sends(name, send) and named.search(raw)
                                                        for name, raw in later)
-        # Any later call that is neither an edit nor a send and names the path counts, because the
-        # agent mostly rereads through the shell. Whether that output was read is unknown, and a
-        # path the shell builds or escapes (a variable, a glob, a backslash before a space) is not
-        # seen, so such a turn still stops once. For a document at the instance root the
-        # root-relative path is its file name, so there the name alone counts.
+        # A later call that is neither an edit nor a send and names the path counts, because the
+        # agent mostly rereads through the shell. A one-line command that can only count, list or
+        # open the file does not: it shows none of the text. Whether shown output was read is
+        # unknown, and a path the shell builds or escapes (a variable, a glob, a backslash before a
+        # space) is not seen, so such a turn still stops once. For a document at the instance root
+        # the root-relative path is its file name, so there the name alone counts.
         opened = _path_pattern(path, written)
-        reopened = any(not _sends(name, send) and name not in EDIT_TOOLS and _names_path(raw, opened)
+        reopened = any(not _sends(name, send) and name not in EDIT_TOOLS and _rereads(raw, opened)
                        for name, raw in later)
         if delivered and not reopened:
             unopened.append(base)

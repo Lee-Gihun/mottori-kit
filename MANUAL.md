@@ -127,8 +127,9 @@ is not stopped for a page older than the config. A `--force` rerun of setup keep
   messages the list by meaning holds.
 - **deliver: delivery check.** On after setup: `"deliver": {"block": ["unopened"]}` stops a turn once when a long
   document written in that turn is handed over without being reread (KIT-DR-022 measured the signal right in 35
-  of 40 sampled hits). `off deliver` turns it off; put `"unopened"` in `observe` instead to record without
-  stopping. The check is a step of the kit's `Stop` line in
+  of 40 sampled hits). A word count, a listing or opening the file in another program is not a reread.
+  `off deliver` turns it off; put `"unopened"` in `observe` instead to record without stopping. The check is a
+  step of the kit's `Stop` line in
   `.claude/settings.json` and runs after the gate, on Claude Code only; when no `Stop` line runs it, `on deliver`
   changes nothing and prints an entry to add,
   `{"hooks": [{"type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR/tools/hook.sh\" deliver.py hook || true"}]}`.
