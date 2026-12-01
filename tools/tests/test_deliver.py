@@ -123,9 +123,20 @@ def test_unopened_document_exceptions():
           reread(use("Bash", command="sed -n 1,80p ./docs/report.md")) is None
           and reread(use("Bash", command="head docs/report.md")) is None)
     check("a path that starts a line or follows a tab is a reread",
-          reread(use("Bash", command=f"wc -l \\\n{full}")) is None
+          reread(use("Bash", command=f"cat \\\n{full}")) is None
           and reread(use("Agent", prompt="Check these:\ndocs/report.md\n")) is None
           and reread(use("Bash", command=f"cat\t{full}")) is None)
+    check("a count, a listing or an open of the document is not a reread",
+          reread(use("Bash", command=f"wc -w {full}")) is not None
+          and reread(use("Bash", command=f'grep -c "x" {full}')) is not None
+          and reread(use("Bash", command=f"cat {full} | wc -l")) is not None
+          and reread(use("Bash", command=f"wc -l \\\n{full}")) is not None
+          and reread(use("Bash", command=f"open -a TextEdit {full}")) is not None)
+    check("a count beside a command that shows the text is a reread",
+          reread(use("Bash", command=f"wc -l {full} && sed -n 1,40p {full}")) is None
+          and reread(use("Bash", command=f"grep -n report {full}")) is None)
+    check("a script that names the document counts as a reread",
+          reread(use("Bash", command=f"python3 - <<'EOF'\nprint(open('{full}').read())\nEOF")) is None)
     dotted = os.path.join(root, "docs", ".", "report.md")
     rows = [user("Write the report."), use("Write", file_path=dotted, content=BODY), tool_result(),
             use("Read", file_path=dotted), tool_result(), use("SendUserFile", files=[dotted])]
